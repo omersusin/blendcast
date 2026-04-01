@@ -48,8 +48,8 @@ class AiService @Inject constructor(
         } catch (e: Exception) {
             e.printStackTrace()
             AiResponse(
-                summary = "Unable to generate AI analysis. Showing raw data from providers.",
-                recommendations = listOf("Check your AI API key in settings"),
+                summary = "AI analysis failed: ${e.message}",
+                recommendations = listOf("Check your AI API key in settings", "${e.javaClass.simpleName}"),
                 confidence = 0
             )
         }

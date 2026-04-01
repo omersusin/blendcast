@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,22 +37,17 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun CitySearchBar(
+    searchResults: List<City>,
+    onQueryChanged: (String) -> Unit,
     onCitySelected: (City) -> Unit,
-    onSearch: (String) -> List<City>,
     modifier: Modifier = Modifier
 ) {
     var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<City>>(emptyList()) }
-    var isSearching by remember { mutableStateOf(false) }
 
     LaunchedEffect(query) {
         if (query.length >= 2) {
             delay(500)
-            isSearching = true
-            results = onSearch(query)
-            isSearching = false
-        } else {
-            results = emptyList()
+            onQueryChanged(query)
         }
     }
 
@@ -62,21 +58,14 @@ fun CitySearchBar(
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("Search for a city...") },
             leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.Search,
-                    contentDescription = "Search"
-                )
+                Icon(Icons.Rounded.Search, contentDescription = "Search")
             },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = {
                         query = ""
-                        results = emptyList()
                     }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Clear"
-                        )
+                        Icon(Icons.Rounded.Close, contentDescription = "Clear")
                     }
                 }
             },
@@ -89,26 +78,26 @@ fun CitySearchBar(
         )
 
         AnimatedVisibility(
-            visible = results.isNotEmpty(),
+            visible = searchResults.isNotEmpty() && query.length >= 2,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(max = 250.dp)
                     .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                items(results) { city ->
+                items(searchResults) { city ->
                     CityResultItem(
                         city = city,
                         onClick = {
                             onCitySelected(city)
                             query = city.displayName
-                            results = emptyList()
                         }
                     )
-                    if (city != results.last()) {
+                    if (city != searchResults.last()) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 8.dp),
                             color = MaterialTheme.colorScheme.outlineVariant

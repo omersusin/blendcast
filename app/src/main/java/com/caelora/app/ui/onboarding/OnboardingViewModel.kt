@@ -97,13 +97,11 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    fun searchCity(query: String): List<City> {
-        var results: List<City> = emptyList()
+    fun searchCity(query: String) {
         viewModelScope.launch {
-            results = performCitySearch(query)
+            val results = performCitySearch(query)
             _state.value = _state.value.copy(searchResults = results)
         }
-        return _state.value.searchResults
     }
 
     fun selectCity(city: City) {

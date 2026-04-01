@@ -11,9 +11,9 @@ import java.util.Locale
 
 object DateUtils {
 
-    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-    private val dateFormatter = DateTimeFormatter.ofPattern("MMM d")
-    private val fullDateFormatter = DateTimeFormatter.ofPattern("EEEE, MMM d")
+    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+    private val dateFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)
+    private val fullDateFormatter = DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.ENGLISH)
 
     fun formatTime(isoString: String): String = try {
         val dateTime = parseDateTime(isoString)

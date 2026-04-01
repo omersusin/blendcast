@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +36,7 @@ import com.caelora.app.ui.home.components.HourlyForecastRow
 import com.caelora.app.ui.home.components.WeatherDetailsGrid
 import com.caelora.app.util.DateUtils
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onNavigateToDetail: () -> Unit,
@@ -48,7 +47,6 @@ fun HomeScreen(
     val report = state.report
     val condition = report?.condition ?: WeatherCondition.CLEAR_DAY
 
-    // Check if it's night and adjust condition
     val adjustedCondition = if (report != null && DateUtils.isNightTime(report.sunrise, report.sunset)) {
         when (condition) {
             WeatherCondition.CLEAR_DAY -> WeatherCondition.CLEAR_NIGHT
@@ -58,7 +56,11 @@ fun HomeScreen(
     } else condition
 
     WeatherBackground(condition = adjustedCondition) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = state.isLoading,
+            onRefresh = { viewModel.loadWeather() },
+            modifier = Modifier.fillMaxSize()
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -71,11 +73,11 @@ fun HomeScreen(
                 )
 
                 when {
-                    state.isLoading -> {
+                    state.isLoading && report == null -> {
                         ShimmerLoading()
                     }
 
-                    state.error != null -> {
+                    state.error != null && report == null -> {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -95,6 +97,11 @@ fun HomeScreen(
                                     color = Color.White.copy(alpha = 0.8f),
                                     textAlign = TextAlign.Center
                                 )
+                                Text(
+                                    text = "Pull down to retry",
+                                    color = Color.White.copy(alpha = 0.5f),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
                             }
                         }
                     }
@@ -104,7 +111,6 @@ fun HomeScreen(
                             modifier = Modifier.padding(horizontal = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // Current Weather
                             CurrentWeatherCard(
                                 temperature = report.currentTemp,
                                 feelsLike = report.feelsLike,
@@ -116,7 +122,6 @@ fun HomeScreen(
                                     .clickable { onNavigateToDetail() }
                             )
 
-                            // AI Insight
                             if (report.aiSummary.isNotEmpty()) {
                                 AiInsightCard(
                                     summary = report.aiSummary,
@@ -126,17 +131,14 @@ fun HomeScreen(
                                 )
                             }
 
-                            // Hourly Forecast
                             HourlyForecastRow(
                                 hourlyData = report.hourlyForecast
                             )
 
-                            // Daily Forecast
                             DailyForecastList(
                                 dailyData = report.dailyForecast
                             )
 
-                            // Details Grid
                             WeatherDetailsGrid(
                                 humidity = report.humidity,
                                 windSpeed = report.windSpeed,
@@ -147,11 +149,10 @@ fun HomeScreen(
                                 sunset = report.sunset
                             )
 
-                            // Last updated
                             if (state.lastFetched > 0) {
                                 Text(
                                     text = "Updated ${DateUtils.getRelativeTime(state.lastFetched)}",
-                                    fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.5f),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -160,26 +161,10 @@ fun HomeScreen(
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(80.dp))
+                            Spacer(modifier = Modifier.height(32.dp))
                         }
                     }
                 }
-            }
-
-            // FAB
-            FloatingActionButton(
-                onClick = { viewModel.loadWeather() },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(20.dp)
-                    .navigationBarsPadding(),
-                containerColor = Color.White.copy(alpha = 0.25f),
-                contentColor = Color.White
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Refresh"
-                )
             }
         }
     }

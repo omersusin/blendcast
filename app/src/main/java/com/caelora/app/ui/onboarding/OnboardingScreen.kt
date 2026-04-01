@@ -384,8 +384,8 @@ private fun AiSetupPage(
 private fun LocationPage(
     state: OnboardingState,
     onRequestLocation: () -> Unit,
-    onSearch: (String) -> List<City>,
-    onCitySelected: (com.caelora.app.data.model.City) -> Unit
+    onSearch: (String) -> Unit,
+    onCitySelected: (City) -> Unit
 ) {
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()

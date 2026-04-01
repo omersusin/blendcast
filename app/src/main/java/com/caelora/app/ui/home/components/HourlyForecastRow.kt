@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.caelora.app.data.model.HourlyWeather
@@ -45,7 +47,7 @@ fun HourlyForecastRow(
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             items(hourlyData) { hour ->
                 HourlyItem(hour = hour)
@@ -60,22 +62,26 @@ private fun HourlyItem(hour: HourlyWeather) {
 
     GlassCard(
         cornerRadius = 20.dp,
-        padding = 12.dp
+        padding = 10.dp
     ) {
         Column(
+            modifier = Modifier
+                .width(56.dp)
+                .height(110.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = DateUtils.formatTime(hour.time),
-                fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.7f)
+                fontSize = 11.sp,
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center
             )
 
             Icon(
                 imageVector = icon.icon,
                 contentDescription = icon.description,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(26.dp),
                 tint = icon.tint
             )
 
@@ -83,18 +89,19 @@ private fun HourlyItem(hour: HourlyWeather) {
                 text = hour.temperature.formatTemp(),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = Color.White,
+                textAlign = TextAlign.Center
             )
 
-            hour.precipitationProbability?.let { prob ->
-                if (prob > 0) {
-                    Text(
-                        text = "${prob}%",
-                        fontSize = 10.sp,
-                        color = Color(0xFF64B5F6)
-                    )
-                }
-            }
+            Text(
+                text = hour.precipitationProbability?.let {
+                    if (it > 0) "${it}%" else ""
+                } ?: "",
+                fontSize = 10.sp,
+                color = Color(0xFF64B5F6),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.height(14.dp)
+            )
         }
     }
 }

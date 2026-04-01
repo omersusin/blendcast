@@ -12,7 +12,6 @@ import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbCloudy
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.AcUnit
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.caelora.app.data.model.WeatherCondition
@@ -102,12 +101,12 @@ fun getWeatherIcon(condition: WeatherCondition): WeatherIcon {
             "Sleet"
         )
         WeatherCondition.FOG, WeatherCondition.MIST -> WeatherIcon(
-            Icons.Rounded.Visibility,
+            Icons.Rounded.Cloud,
             Color(0xFFBDBDBD),
             "Foggy"
         )
         WeatherCondition.HAZE -> WeatherIcon(
-            Icons.Rounded.Visibility,
+            Icons.Rounded.Cloud,
             Color(0xFFBCAAA4),
             "Hazy"
         )

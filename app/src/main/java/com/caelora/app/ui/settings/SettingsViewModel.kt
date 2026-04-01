@@ -180,12 +180,11 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun searchCity(query: String): List<City> {
+    fun searchCity(query: String) {
         viewModelScope.launch {
             val results = performCitySearch(query)
             _uiState.value = _uiState.value.copy(searchResults = results)
         }
-        return _uiState.value.searchResults
     }
 
     fun selectCity(city: City) {
