@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="seed">#4A90D9</color>
+    <color name="sunny_start">#FF8F00</color>
+    <color name="sunny_end">#42A5F5</color>
+    <color name="cloudy_start">#78909C</color>
+    <color name="cloudy_end">#B0BEC5</color>
+    <color name="rainy_start">#37474F</color>
+    <color name="rainy_end">#546E7A</color>
+    <color name="night_start">#1A237E</color>
+    <color name="night_end">#4A148C</color>
+</resources>
