@@ -43,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -54,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -94,7 +96,6 @@ fun OnboardingScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Page indicators
             Row(
                 modifier = Modifier.padding(top = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -106,10 +107,8 @@ fun OnboardingScreen(
                             .height(4.dp)
                             .clip(CircleShape)
                             .background(
-                                if (index == state.currentPage)
-                                    androidx.compose.ui.graphics.Color.White
-                                else
-                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.4f)
+                                if (index == state.currentPage) Color.White
+                                else Color.White.copy(alpha = 0.4f)
                             )
                     )
                 }
@@ -117,7 +116,6 @@ fun OnboardingScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Content
             AnimatedContent(
                 targetState = state.currentPage,
                 modifier = Modifier.weight(1f),
@@ -144,7 +142,6 @@ fun OnboardingScreen(
                 }
             }
 
-            // Buttons
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -154,7 +151,7 @@ fun OnboardingScreen(
             ) {
                 if (state.currentPage > 0) {
                     TextButton(onClick = { viewModel.previousPage() }) {
-                        Text("Back", color = androidx.compose.ui.graphics.Color.White)
+                        Text("Back", color = Color.White)
                     }
                 } else {
                     Spacer(modifier = Modifier.width(1.dp))
@@ -164,14 +161,14 @@ fun OnboardingScreen(
                     Row {
                         if (state.currentPage == 1) {
                             TextButton(onClick = { viewModel.nextPage() }) {
-                                Text("Skip", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f))
+                                Text("Skip", color = Color.White.copy(alpha = 0.7f))
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                         }
                         Button(
                             onClick = { viewModel.nextPage() },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = androidx.compose.ui.graphics.Color.White,
+                                containerColor = Color.White,
                                 contentColor = WeatherColors.SunnyTop
                             )
                         ) {
@@ -191,7 +188,7 @@ fun OnboardingScreen(
                             onCompleted()
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = androidx.compose.ui.graphics.Color.White,
+                            containerColor = Color.White,
                             contentColor = WeatherColors.SunnyTop
                         ),
                         enabled = state.locationName.isNotEmpty() || (state.latitude != 0.0)
@@ -221,27 +218,25 @@ private fun WelcomePage() {
             imageVector = Icons.Rounded.Cloud,
             contentDescription = null,
             modifier = Modifier.size(100.dp),
-            tint = androidx.compose.ui.graphics.Color.White
+            tint = Color.White
         )
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = "Caelora",
             fontSize = 40.sp,
             fontWeight = FontWeight.Bold,
-            color = androidx.compose.ui.graphics.Color.White
+            color = Color.White
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = "AI-powered weather intelligence\nfrom multiple sources",
             textAlign = TextAlign.Center,
             fontSize = 16.sp,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f),
+            color = Color.White.copy(alpha = 0.85f),
             lineHeight = 24.sp
         )
         Spacer(modifier = Modifier.height(40.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             FeatureBadge(icon = Icons.Rounded.Cloud, label = "Multi-source")
             FeatureBadge(icon = Icons.Rounded.AutoAwesome, label = "AI Analysis")
             FeatureBadge(icon = Icons.Rounded.LocationOn, label = "Global")
@@ -256,13 +251,13 @@ private fun FeatureBadge(icon: ImageVector, label: String) {
             modifier = Modifier
                 .size(52.dp)
                 .clip(CircleShape)
-                .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f)),
+                .background(Color.White.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = androidx.compose.ui.graphics.Color.White,
+                tint = Color.White,
                 modifier = Modifier.size(26.dp)
             )
         }
@@ -270,7 +265,7 @@ private fun FeatureBadge(icon: ImageVector, label: String) {
         Text(
             text = label,
             fontSize = 12.sp,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f)
+            color = Color.White.copy(alpha = 0.8f)
         )
     }
 }
@@ -293,17 +288,17 @@ private fun AiSetupPage(
             imageVector = Icons.Rounded.AutoAwesome,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = androidx.compose.ui.graphics.Color.White
+            tint = Color.White
         )
         Text(
             text = "Connect Your AI",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = androidx.compose.ui.graphics.Color.White
+            color = Color.White
         )
         Text(
             text = "Choose an AI provider for smart weather analysis",
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f),
+            color = Color.White.copy(alpha = 0.8f),
             textAlign = TextAlign.Center
         )
 
@@ -316,9 +311,9 @@ private fun AiSetupPage(
                     .clickable { onProviderSelected(provider) },
                 colors = CardDefaults.cardColors(
                     containerColor = if (provider == selectedProvider)
-                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f)
+                        Color.White.copy(alpha = 0.25f)
                     else
-                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.1f)
+                        Color.White.copy(alpha = 0.1f)
                 ),
                 shape = MaterialTheme.shapes.medium
             ) {
@@ -333,20 +328,20 @@ private fun AiSetupPage(
                         selected = provider == selectedProvider,
                         onClick = { onProviderSelected(provider) },
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = androidx.compose.ui.graphics.Color.White,
-                            unselectedColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.5f)
+                            selectedColor = Color.White,
+                            unselectedColor = Color.White.copy(alpha = 0.5f)
                         )
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = provider.displayName,
                             fontWeight = FontWeight.SemiBold,
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = Color.White
                         )
                         Text(
                             text = provider.hint,
                             fontSize = 12.sp,
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f)
+                            color = Color.White.copy(alpha = 0.7f)
                         )
                     }
                 }
@@ -359,12 +354,12 @@ private fun AiSetupPage(
             value = apiKey,
             onValueChange = onApiKeyChanged,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("API Key", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f)) },
+            label = { Text("API Key", color = Color.White.copy(alpha = 0.7f)) },
             leadingIcon = {
                 Icon(
                     Icons.Rounded.Key,
                     contentDescription = null,
-                    tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f)
+                    tint = Color.White.copy(alpha = 0.7f)
                 )
             },
             visualTransformation = PasswordVisualTransformation(),
@@ -375,7 +370,7 @@ private fun AiSetupPage(
         Text(
             text = "You can also set this up later in Settings",
             fontSize = 12.sp,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.6f)
+            color = Color.White.copy(alpha = 0.6f)
         )
     }
 }
@@ -405,23 +400,22 @@ private fun LocationPage(
             imageVector = Icons.Rounded.LocationOn,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = androidx.compose.ui.graphics.Color.White
+            tint = Color.White
         )
         Text(
             text = "Set Your Location",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = androidx.compose.ui.graphics.Color.White
+            color = Color.White
         )
         Text(
             text = "We need your location to fetch weather data",
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f),
+            color = Color.White.copy(alpha = 0.8f),
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // GPS Button
         OutlinedButton(
             onClick = {
                 permissionLauncher.launch(
@@ -433,15 +427,15 @@ private fun LocationPage(
             },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = androidx.compose.ui.graphics.Color.White
+                contentColor = Color.White
             )
         ) {
             if (state.isLocationLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = Color.White,
                     strokeWidth = 2.dp
-                    )
+                )
             } else {
                 Icon(Icons.Rounded.MyLocation, contentDescription = null)
             }
@@ -452,7 +446,7 @@ private fun LocationPage(
         state.locationError?.let { error ->
             Text(
                 text = error,
-                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f),
+                color = Color.White.copy(alpha = 0.8f),
                 fontSize = 13.sp
             )
         }
@@ -460,7 +454,7 @@ private fun LocationPage(
         if (state.locationName.isNotEmpty()) {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f)
+                    containerColor = Color.White.copy(alpha = 0.2f)
                 ),
                 shape = MaterialTheme.shapes.medium
             ) {
@@ -474,11 +468,11 @@ private fun LocationPage(
                     Icon(
                         Icons.Rounded.LocationOn,
                         contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color.White
+                        tint = Color.White
                     )
                     Text(
                         text = state.locationName,
-                        color = androidx.compose.ui.graphics.Color.White,
+                        color = Color.White,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -487,7 +481,7 @@ private fun LocationPage(
 
         Text(
             text = "— or search for a city —",
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.6f),
+            color = Color.White.copy(alpha = 0.6f),
             fontSize = 13.sp
         )
 
@@ -501,12 +495,12 @@ private fun LocationPage(
 }
 
 @Composable
-private fun onboardingTextFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-    focusedTextColor = androidx.compose.ui.graphics.Color.White,
-    unfocusedTextColor = androidx.compose.ui.graphics.Color.White,
-    focusedBorderColor = androidx.compose.ui.graphics.Color.White,
-    unfocusedBorderColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.5f),
-    cursorColor = androidx.compose.ui.graphics.Color.White,
-    focusedLabelColor = androidx.compose.ui.graphics.Color.White,
-    unfocusedLabelColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f)
+private fun onboardingTextFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Color.White,
+    unfocusedTextColor = Color.White,
+    focusedBorderColor = Color.White,
+    unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
+    cursorColor = Color.White,
+    focusedLabelColor = Color.White,
+    unfocusedLabelColor = Color.White.copy(alpha = 0.7f)
 )
