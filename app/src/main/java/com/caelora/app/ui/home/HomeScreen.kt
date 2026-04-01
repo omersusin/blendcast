@@ -37,7 +37,6 @@ import com.caelora.app.ui.home.components.DailyForecastList
 import com.caelora.app.ui.home.components.HourlyForecastRow
 import com.caelora.app.ui.home.components.WeatherDetailsGrid
 import com.caelora.app.util.DateUtils
-import com.caelora.app.util.getRelativeTime
 
 @Composable
 fun HomeScreen(

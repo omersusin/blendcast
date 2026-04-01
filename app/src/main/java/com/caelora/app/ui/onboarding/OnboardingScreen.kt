@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.caelora.app.data.model.AiProvider
+import com.caelora.app.data.model.City
 import com.caelora.app.ui.components.CitySearchBar
 import com.caelora.app.ui.theme.WeatherColors
 
