@@ -492,9 +492,11 @@ private fun LocationPage(
         )
 
         CitySearchBar(
+            searchResults = state.searchResults,
+            onQueryChanged = onSearch,
             onCitySelected = onCitySelected,
-            onSearch = onSearch,
             modifier = Modifier.fillMaxWidth()
+        )
         )
     }
 }

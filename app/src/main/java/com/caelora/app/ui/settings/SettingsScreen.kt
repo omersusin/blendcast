@@ -142,7 +142,10 @@ fun SettingsScreen(
                     }
 
                     CitySearchBar(
-                        onCitySelected = { city -> viewModel.selectCity(city) },
+                        searchResults = state.searchResults,
+                        onQueryChanged = viewModel::searchCity,
+                        onCitySelected = viewModel::selectCity
+                    )
                         onSearch = { query -> viewModel.searchCity(query) }
                     )
                 }
