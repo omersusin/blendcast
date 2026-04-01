@@ -146,8 +146,6 @@ fun SettingsScreen(
                         onQueryChanged = viewModel::searchCity,
                         onCitySelected = viewModel::selectCity
                     )
-                        onSearch = { query -> viewModel.searchCity(query) }
-                    )
                 }
 
                 HorizontalDivider()

@@ -370,7 +370,6 @@ private fun AiSetupPage(
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
             colors = onboardingTextFieldColors()
-        )
 
         Text(
             text = "You can also set this up later in Settings",
@@ -441,7 +440,6 @@ private fun LocationPage(
                     modifier = Modifier.size(20.dp),
                     color = androidx.compose.ui.graphics.Color.White,
                     strokeWidth = 2.dp
-                )
             } else {
                 Icon(Icons.Rounded.MyLocation, contentDescription = null)
             }
@@ -496,7 +494,6 @@ private fun LocationPage(
             onQueryChanged = onSearch,
             onCitySelected = onCitySelected,
             modifier = Modifier.fillMaxWidth()
-        )
         )
     }
 }
