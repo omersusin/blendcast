@@ -116,7 +116,7 @@ class AiScrapingAdapter @Inject constructor(
             .url("${aiConfig.provider.baseUrl}chat/completions")
             .header("Authorization", "Bearer ${aiConfig.apiKey}")
             .header("Content-Type", "application/json")
-            .post(requestBody))
+            .post(requestBody.toRequestBody("application/json".toMediaType()))
             .build()
         val response = client.newCall(httpRequest).execute()
         if (!response.isSuccessful) return null
@@ -135,7 +135,7 @@ class AiScrapingAdapter @Inject constructor(
         val httpRequest = Request.Builder()
             .url(url)
             .header("Content-Type", "application/json")
-            .post(requestBody))
+            .post(requestBody.toRequestBody("application/json".toMediaType()))
             .build()
         val response = client.newCall(httpRequest).execute()
         if (!response.isSuccessful) return null
