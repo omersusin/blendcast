@@ -41,7 +41,11 @@ class WeatherRepository @Inject constructor(
         val enabled = providerDao.getEnabledProvidersList().map { it.toProvider() }
         val results = enabled.map { provider ->
             async {
-                val adapterId = if (registry.has(provider.id)) provider.id else "generic"
+                val adapterId = when {
+                    registry.has(provider.id) -> provider.id
+                    provider.kind == com.caelora.app.data.model.ProviderKind.SCRAPING -> "ai_scraping"
+                    else -> "generic"
+                }
                 val adapter = registry.get(adapterId) ?: return@async null
                 val ctx = ProviderRequestContext(
                     lat = lat, lon = lon, city = cityName,
