@@ -1,5 +1,6 @@
 package com.caelora.app.di
 
+import com.caelora.app.data.remote.adapter.AiScrapingAdapter
 import com.caelora.app.data.remote.adapter.GenericAdapter
 import com.caelora.app.data.remote.adapter.OpenMeteoAdapter
 import com.caelora.app.data.remote.adapter.OpenWeatherAdapter
@@ -23,5 +24,6 @@ abstract class AdapterModule {
     @Binds @IntoSet abstract fun weatherApi(a: WeatherApiAdapter): WeatherProviderAdapter
     @Binds @IntoSet abstract fun openWeather(a: OpenWeatherAdapter): WeatherProviderAdapter
     @Binds @IntoSet abstract fun visualCrossing(a: VisualCrossingAdapter): WeatherProviderAdapter
+    @Binds @IntoSet abstract fun aiScraping(a: AiScrapingAdapter): WeatherProviderAdapter
     @Binds @IntoSet abstract fun generic(a: GenericAdapter): WeatherProviderAdapter
 }

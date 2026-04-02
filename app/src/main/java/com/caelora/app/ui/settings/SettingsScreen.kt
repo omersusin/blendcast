@@ -1,5 +1,6 @@
 package com.caelora.app.ui.settings
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.caelora.app.ui.browser.ProviderBrowserSheet
 import com.caelora.app.ui.components.CitySearchBar
 import com.caelora.app.ui.settings.components.AiConfigSection
 import com.caelora.app.ui.settings.components.ProviderManagerSection
@@ -49,10 +51,35 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
 
+    AnimatedContent(
+        targetState = state.showBrowser,
+        label = "settings_browser"
+    ) { showBrowser ->
+        if (showBrowser) {
+            ProviderBrowserSheet(
+                detectedSite = state.browserDetectedSite,
+                onPageLoaded = viewModel::onBrowserPageLoaded,
+                onConfirmAdd = viewModel::confirmAddBrowserSite,
+                onDismiss = viewModel::closeBrowser
+            )
+        } else {
+            SettingsContent(
+                state = state,
+                viewModel = viewModel,
+                onNavigateBack = onNavigateBack
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsContent(
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+    onNavigateBack: () -> Unit
+) {
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
+        modifier = Modifier.fillMaxSize().statusBarsPadding()
     ) { padding ->
         Column(
             modifier = Modifier
@@ -61,31 +88,20 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
         ) {
-            // Top bar
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back"
-                    )
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back")
                 }
-                Text(
-                    text = "Settings",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             }
 
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                // AI Config
                 AiConfigSection(
                     config = state.aiConfig,
                     onProviderChanged = viewModel::updateAiProvider,
@@ -95,52 +111,30 @@ fun SettingsScreen(
 
                 HorizontalDivider()
 
-                // Providers
                 ProviderManagerSection(
                     providers = state.providers,
                     communityProviders = state.communityProviders,
-                    showAddProvider = state.showAddProvider,
                     showCommunityPool = state.showCommunityPool,
                     isCommunityLoading = state.isCommunityLoading,
-                    newProviderName = state.newProviderName,
-                    newProviderUrl = state.newProviderUrl,
                     onToggleProvider = viewModel::toggleProvider,
                     onDeleteProvider = viewModel::deleteProvider,
-                    onShowAddProvider = viewModel::showAddProvider,
-                    onNewProviderNameChanged = viewModel::updateNewProviderName,
-                    onNewProviderUrlChanged = viewModel::updateNewProviderUrl,
-                    onAddProvider = viewModel::addProvider,
+                    onUpdateApiKey = viewModel::updateProviderApiKey,
                     onToggleCommunityPool = viewModel::toggleCommunityPool,
-                    onAddCommunityProvider = viewModel::addCommunityProvider
+                    onAddCommunityProvider = viewModel::addCommunityProvider,
+                    onOpenBrowser = viewModel::openBrowser
                 )
 
                 HorizontalDivider()
 
                 // Location
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.LocationOn,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Location",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.LocationOn, null, tint = MaterialTheme.colorScheme.primary)
+                        Text("Location", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
-
                     if (state.locationName.isNotEmpty()) {
-                        Text(
-                            text = "Current: ${state.locationName}",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Text("Current: ${state.locationName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-
                     CitySearchBar(
                         searchResults = state.searchResults,
                         onQueryChanged = viewModel::searchCity,
@@ -152,51 +146,30 @@ fun SettingsScreen(
 
                 // Theme
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Palette,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Theme",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Palette, null, tint = MaterialTheme.colorScheme.primary)
+                        Text("Theme", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             Triple("auto", "Auto", Icons.Rounded.SettingsBrightness),
                             Triple("light", "Light", Icons.Rounded.LightMode),
                             Triple("dark", "Dark", Icons.Rounded.DarkMode)
                         ).forEach { (mode, label, icon) ->
                             Card(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { viewModel.setThemeMode(mode) },
+                                modifier = Modifier.weight(1f).clickable { viewModel.setThemeMode(mode) },
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (state.themeMode == mode)
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.surfaceVariant
+                                    containerColor = if (state.themeMode == mode) MaterialTheme.colorScheme.primaryContainer
+                                    else MaterialTheme.colorScheme.surfaceVariant
                                 )
                             ) {
                                 Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(icon, contentDescription = label)
-                                    Text(text = label, fontSize = 13.sp)
+                                    Icon(icon, label)
+                                    Text(label, fontSize = 13.sp)
                                 }
                             }
                         }
@@ -208,32 +181,17 @@ fun SettingsScreen(
                 // About
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            Icons.Rounded.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.primary)
                         Column {
-                            Text(
-                                text = "Caelora",
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = "v1.0.0 • AI-powered weather from multiple sources",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Text("Caelora", fontWeight = FontWeight.SemiBold)
+                            Text("v1.0.0 • AI-powered weather from multiple sources", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

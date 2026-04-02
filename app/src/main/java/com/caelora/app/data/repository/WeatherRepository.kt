@@ -26,6 +26,7 @@ class WeatherRepository @Inject constructor(
     suspend fun getWeatherReport(
         lat: Double, lon: Double, cityName: String, aiConfig: AiConfig
     ): WeatherReport {
+        com.caelora.app.data.remote.adapter.AiConfigHolder.currentConfig = aiConfig
         val dataList = fetchAllProviders(lat, lon, cityName)
         val aiResponse = if (aiConfig.isConfigured && dataList.isNotEmpty()) {
             try { aiService.analyzeWeather(aiConfig, dataList, cityName) }

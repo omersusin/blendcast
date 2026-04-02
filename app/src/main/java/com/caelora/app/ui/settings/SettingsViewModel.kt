@@ -4,20 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.caelora.app.data.model.AiConfig
 import com.caelora.app.data.model.AiProvider
+import com.caelora.app.data.model.AuthType
 import com.caelora.app.data.model.City
+import com.caelora.app.data.model.LocationMode
 import com.caelora.app.data.model.Provider
-import com.caelora.app.data.model.ProviderType
+import com.caelora.app.data.model.ProviderKind
 import com.caelora.app.data.repository.AiRepository
 import com.caelora.app.data.repository.ProviderRepository
 import com.caelora.app.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -35,12 +35,17 @@ data class SettingsUiState(
     val communityProviders: List<Provider> = emptyList(),
     val locationName: String = "",
     val themeMode: String = "auto",
-    val showAddProvider: Boolean = false,
     val showCommunityPool: Boolean = false,
     val isCommunityLoading: Boolean = false,
-    val newProviderName: String = "",
-    val newProviderUrl: String = "",
-    val searchResults: List<City> = emptyList()
+    val searchResults: List<City> = emptyList(),
+    val showBrowser: Boolean = false,
+    val browserDetectedSite: DetectedSite? = null
+)
+
+data class DetectedSite(
+    val url: String,
+    val title: String,
+    val isWeatherSite: Boolean = false
 )
 
 @HiltViewModel
@@ -69,115 +74,62 @@ class SettingsViewModel @Inject constructor(
                     locationName = location,
                     themeMode = theme
                 )
-            }.collect { state ->
-                _uiState.value = state
-            }
+            }.collect { _uiState.value = it }
         }
     }
 
     fun updateAiProvider(provider: AiProvider) {
         viewModelScope.launch {
-            val current = _uiState.value.aiConfig
-            val updated = current.copy(
-                provider = provider,
-                model = provider.defaultModel
+            aiRepository.saveAiConfig(
+                _uiState.value.aiConfig.copy(provider = provider, model = provider.defaultModel)
             )
-            aiRepository.saveAiConfig(updated)
         }
     }
 
     fun updateApiKey(key: String) {
         viewModelScope.launch {
-            val updated = _uiState.value.aiConfig.copy(apiKey = key)
-            aiRepository.saveAiConfig(updated)
+            aiRepository.saveAiConfig(_uiState.value.aiConfig.copy(apiKey = key))
         }
     }
 
     fun updateAiModel(model: String) {
         viewModelScope.launch {
-            val updated = _uiState.value.aiConfig.copy(model = model)
-            aiRepository.saveAiConfig(updated)
+            aiRepository.saveAiConfig(_uiState.value.aiConfig.copy(model = model))
         }
     }
 
     fun toggleProvider(provider: Provider) {
-        viewModelScope.launch {
-            providerRepository.toggleProvider(provider)
-        }
+        viewModelScope.launch { providerRepository.toggleProvider(provider) }
     }
 
     fun deleteProvider(provider: Provider) {
-        viewModelScope.launch {
-            providerRepository.deleteProvider(provider)
-        }
+        viewModelScope.launch { providerRepository.deleteProvider(provider) }
     }
 
-    fun showAddProvider(show: Boolean) {
-        _uiState.value = _uiState.value.copy(showAddProvider = show)
-    }
-
-    fun updateNewProviderName(name: String) {
-        _uiState.value = _uiState.value.copy(newProviderName = name)
-    }
-
-    fun updateNewProviderUrl(url: String) {
-        _uiState.value = _uiState.value.copy(newProviderUrl = url)
-    }
-
-    fun addProvider() {
-        val state = _uiState.value
-        if (state.newProviderName.isBlank() || state.newProviderUrl.isBlank()) return
-
-        viewModelScope.launch {
-            providerRepository.addProvider(
-                Provider(
-                    name = state.newProviderName.trim(),
-                    url = state.newProviderUrl.trim(),
-                    type = ProviderType.JSON_API,
-                    isEnabled = true,
-                    isDefault = false,
-                    isUserAdded = true
-                )
-            )
-            _uiState.value = _uiState.value.copy(
-                showAddProvider = false,
-                newProviderName = "",
-                newProviderUrl = ""
-            )
-        }
+    fun updateProviderApiKey(providerId: String, key: String) {
+        viewModelScope.launch { providerRepository.updateApiKey(providerId, key) }
     }
 
     fun toggleCommunityPool() {
         val showing = !_uiState.value.showCommunityPool
         _uiState.value = _uiState.value.copy(showCommunityPool = showing)
-        if (showing && _uiState.value.communityProviders.isEmpty()) {
-            loadCommunityProviders()
-        }
+        if (showing && _uiState.value.communityProviders.isEmpty()) loadCommunityProviders()
     }
 
     private fun loadCommunityProviders() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isCommunityLoading = true)
             val providers = providerRepository.getCommunityProviders()
-            _uiState.value = _uiState.value.copy(
-                communityProviders = providers,
-                isCommunityLoading = false
-            )
+            _uiState.value = _uiState.value.copy(communityProviders = providers, isCommunityLoading = false)
         }
     }
 
     fun addCommunityProvider(provider: Provider) {
-        viewModelScope.launch {
-            providerRepository.addProvider(
-                provider.copy(isEnabled = true, isUserAdded = true)
-            )
-        }
+        viewModelScope.launch { providerRepository.addProvider(provider.copy(isEnabled = true)) }
     }
 
     fun setThemeMode(mode: String) {
-        viewModelScope.launch {
-            settingsRepository.setThemeMode(mode)
-        }
+        viewModelScope.launch { settingsRepository.setThemeMode(mode) }
     }
 
     fun searchCity(query: String) {
@@ -188,9 +140,84 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun selectCity(city: City) {
-        viewModelScope.launch {
-            settingsRepository.setLocation(city.name, city.latitude, city.longitude)
+        viewModelScope.launch { settingsRepository.setLocation(city.name, city.latitude, city.longitude) }
+    }
+
+    // === Mini Browser ===
+    fun openBrowser() {
+        _uiState.value = _uiState.value.copy(showBrowser = true, browserDetectedSite = null)
+    }
+
+    fun closeBrowser() {
+        _uiState.value = _uiState.value.copy(showBrowser = false, browserDetectedSite = null)
+    }
+
+    fun onBrowserPageLoaded(url: String, title: String) {
+        val weatherKeywords = listOf(
+            "weather", "forecast", "meteo", "hava", "погод",
+            "wetter", "météo", "tiempo", "tempo", "väder",
+            "climate", "temperature", "rain", "snow", "wind"
+        )
+        val lowerUrl = url.lowercase()
+        val lowerTitle = title.lowercase()
+        val isWeather = weatherKeywords.any { it in lowerUrl || it in lowerTitle }
+
+        if (isWeather) {
+            _uiState.value = _uiState.value.copy(
+                browserDetectedSite = DetectedSite(url = url, title = title, isWeatherSite = true)
+            )
         }
+    }
+
+    fun confirmAddBrowserSite() {
+        val site = _uiState.value.browserDetectedSite ?: return
+        viewModelScope.launch {
+            val cleanName = site.title.take(30).ifBlank {
+                site.url.removePrefix("https://").removePrefix("http://").split("/").first()
+            }
+            val templateUrl = buildTemplateUrl(site.url)
+
+            providerRepository.addProvider(
+                Provider(
+                    id = "custom_${System.currentTimeMillis()}",
+                    displayName = cleanName,
+                    kind = ProviderKind.SCRAPING,
+                    authType = AuthType.NONE,
+                    locationMode = LocationMode.LAT_LON,
+                    baseUrl = templateUrl,
+                    requestTemplate = templateUrl,
+                    supportsCurrent = true,
+                    supportsHourly = true,
+                    supportsDaily = true,
+                    isEnabled = true,
+                    isDefault = false,
+                    isBuiltIn = false,
+                    requiresApiKey = false
+                )
+            )
+            _uiState.value = _uiState.value.copy(showBrowser = false, browserDetectedSite = null)
+        }
+    }
+
+    private fun buildTemplateUrl(url: String): String {
+        var template = url
+        val coordPatterns = listOf(
+            Regex("""-?\d{1,3}\.\d{2,8}[,/]-?\d{1,3}\.\d{2,8}"""),
+            Regex("""lat[=:]-?\d+\.?\d*"""),
+            Regex("""lon[=:]-?\d+\.?\d*"""),
+        )
+        coordPatterns.forEach { pattern ->
+            template = template.replace(pattern) { match ->
+                when {
+                    "lat" in match.value.lowercase() -> "lat={lat}"
+                    "lon" in match.value.lowercase() -> "lon={lon}"
+                    match.value.contains(",") -> "{lat},{lon}"
+                    match.value.contains("/") -> "{lat}/{lon}"
+                    else -> "{lat},{lon}"
+                }
+            }
+        }
+        return template
     }
 
     private suspend fun performCitySearch(query: String): List<City> =
