@@ -27,8 +27,8 @@ class ProviderRepository @Inject constructor(
         }
     }
 
-    suspend fun addProvider(provider: Provider): Long {
-        return providerDao.insert(ProviderEntity.fromProvider(provider))
+    suspend fun addProvider(provider: Provider) {
+        providerDao.insert(ProviderEntity.fromProvider(provider))
     }
 
     suspend fun updateProvider(provider: Provider) {
@@ -40,10 +40,11 @@ class ProviderRepository @Inject constructor(
     }
 
     suspend fun toggleProvider(provider: Provider) {
-        val updated = ProviderEntity.fromProvider(
-            provider.copy(isEnabled = !provider.isEnabled)
-        )
-        providerDao.update(updated)
+        providerDao.setEnabled(provider.id, !provider.isEnabled)
+    }
+
+    suspend fun updateApiKey(providerId: String, apiKey: String) {
+        providerDao.updateApiKey(providerId, apiKey)
     }
 
     suspend fun getCommunityProviders(): List<Provider> {
