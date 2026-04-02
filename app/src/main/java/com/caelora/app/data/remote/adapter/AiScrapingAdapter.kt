@@ -15,6 +15,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.jsoup.Jsoup
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -114,7 +116,7 @@ class AiScrapingAdapter @Inject constructor(
             .url("${aiConfig.provider.baseUrl}chat/completions")
             .header("Authorization", "Bearer ${aiConfig.apiKey}")
             .header("Content-Type", "application/json")
-            .post(okhttp3.RequestBody.create(okhttp3.MediaType.parse("application/json"), requestBody))
+            .post(requestBody))
             .build()
         val response = client.newCall(httpRequest).execute()
         if (!response.isSuccessful) return null
@@ -133,7 +135,7 @@ class AiScrapingAdapter @Inject constructor(
         val httpRequest = Request.Builder()
             .url(url)
             .header("Content-Type", "application/json")
-            .post(okhttp3.RequestBody.create(okhttp3.MediaType.parse("application/json"), requestBody))
+            .post(requestBody))
             .build()
         val response = client.newCall(httpRequest).execute()
         if (!response.isSuccessful) return null
