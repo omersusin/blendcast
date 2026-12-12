@@ -145,34 +145,6 @@ fun ThinDivider(modifier: Modifier = Modifier) {
     )
 }
 
-@Composable
-fun WeatherGlyph(
-    condition: WeatherCondition,
-    modifier: Modifier = Modifier,
-    size: Dp = 104.dp
-) {
-    val accent = weatherAccent(condition)
-    val icon = getWeatherIcon(condition)
-
-    Box(
-        modifier = modifier.size(size),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(size)
-                .background(color = accent.copy(alpha = 0.16f), shape = GlyphShape)
-        )
-        Icon(
-            imageVector = icon.icon,
-            contentDescription = icon.description,
-            modifier = Modifier.size(size * 0.42f),
-            tint = accent
-        )
-    }
-}
-
 /**
  * Five segments, filled by confidence. Segments read faster than a percentage at a glance and
  * stay legible without colour.

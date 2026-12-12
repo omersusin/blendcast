@@ -23,7 +23,7 @@ private val FrauncesDisplay = FontFamily(
         resId = R.font.fraunces,
         weight = FontWeight.Normal,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(400),
+            FontWeight.Normal,
             FontStyle.Normal,
             FontVariation.Setting("opsz", 96f)
         )
@@ -32,7 +32,7 @@ private val FrauncesDisplay = FontFamily(
         resId = R.font.fraunces,
         weight = FontWeight.Medium,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(500),
+            FontWeight.Medium,
             FontStyle.Normal,
             FontVariation.Setting("opsz", 96f)
         )
@@ -44,7 +44,7 @@ private val FrauncesHeadline = FontFamily(
         resId = R.font.fraunces,
         weight = FontWeight.Normal,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(400),
+            FontWeight.Normal,
             FontStyle.Normal,
             FontVariation.Setting("opsz", 36f)
         )
@@ -53,7 +53,7 @@ private val FrauncesHeadline = FontFamily(
         resId = R.font.fraunces,
         weight = FontWeight.Medium,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(500),
+            FontWeight.Medium,
             FontStyle.Normal,
             FontVariation.Setting("opsz", 36f)
         )
@@ -64,22 +64,22 @@ private val InstrumentSans = FontFamily(
     Font(
         resId = R.font.instrument_sans,
         weight = FontWeight.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400), FontStyle.Normal)
+        variationSettings = FontVariation.Settings(FontWeight.Normal, FontStyle.Normal)
     ),
     Font(
         resId = R.font.instrument_sans,
         weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500), FontStyle.Normal)
+        variationSettings = FontVariation.Settings(FontWeight.Medium, FontStyle.Normal)
     ),
     Font(
         resId = R.font.instrument_sans,
         weight = FontWeight.SemiBold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(600), FontStyle.Normal)
+        variationSettings = FontVariation.Settings(FontWeight.SemiBold, FontStyle.Normal)
     ),
     Font(
         resId = R.font.instrument_sans,
         weight = FontWeight.Bold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(700), FontStyle.Normal)
+        variationSettings = FontVariation.Settings(FontWeight.Bold, FontStyle.Normal)
     )
 )
 

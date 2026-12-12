@@ -188,6 +188,7 @@ private fun Footer(sourceCount: Int, lastFetched: Long) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoadingBlock() {
     Column(
