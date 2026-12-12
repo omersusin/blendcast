@@ -1,9 +1,9 @@
 package com.caelora.app.ui.home.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,13 +25,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.caelora.app.ui.components.GlassCard
+import com.caelora.app.ui.components.ConfidenceMeter
+import com.caelora.app.ui.components.SectionLabel
+import com.caelora.app.ui.theme.BlendcastType
 import kotlinx.coroutines.delay
 
+/**
+ * The blend result is the product. It gets the one filled container on the page, in the
+ * primary container role, and the largest text after the temperature.
+ */
 @Composable
 fun AiInsightCard(
     summary: String,
@@ -39,89 +42,108 @@ fun AiInsightCard(
     confidence: Int,
     modifier: Modifier = Modifier
 ) {
-    var isVisible by remember { mutableStateOf(false) }
+    if (summary.isEmpty()) return
+
+    val scheme = MaterialTheme.colorScheme
+    var entered by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        delay(300)
-        isVisible = true
+        delay(120)
+        entered = true
     }
 
-    AnimatedVisibility(
-        visible = isVisible && summary.isNotEmpty(),
-        enter = fadeIn() + expandVertically(),
+    val alpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "verdict_alpha"
+    )
+
+    Column(
         modifier = modifier
+            .fillMaxWidth()
+            .background(scheme.primaryContainer, MaterialTheme.shapes.extraLarge)
+            .padding(20.dp)
     ) {
-        GlassCard(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            padding = 20.dp
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .background(scheme.tertiaryContainer, CircleShape),
+                contentAlignment = Alignment.Center
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = Color(0xFFFFC107),
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = "AI Insight",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp,
-                            color = Color.White
-                        )
-                    }
-
-                    if (confidence > 0) {
-                        Text(
-                            text = "${confidence}% confident",
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.6f)
-                        )
-                    }
-                }
-
-                Text(
-                    text = summary,
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.9f),
-                    lineHeight = 21.sp
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = scheme.onTertiaryContainer
                 )
+            }
 
-                if (recommendations.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    recommendations.forEach { rec ->
-                        Row(
-                            verticalAlignment = Alignment.Top,
-                            modifier = Modifier.padding(vertical = 2.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = Color(0xFF81C784)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = rec,
-                                fontSize = 13.sp,
-                                color = Color.White.copy(alpha = 0.8f),
-                                lineHeight = 18.sp
-                            )
-                        }
+            Spacer(modifier = Modifier.size(8.dp))
+
+            SectionLabel(
+                text = "AI VERDICT",
+                color = scheme.onPrimaryContainer.copy(alpha = 0.7f)
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Text(
+                text = "$confidence%",
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = scheme.onPrimaryContainer
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Text(
+            text = summary,
+            style = BlendcastType.Verdict,
+            color = scheme.onPrimaryContainer.copy(alpha = alpha),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (recommendations.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                recommendations.forEach { recommendation ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 7.dp)
+                                .size(5.dp)
+                                .background(scheme.onPrimaryContainer.copy(alpha = 0.55f), CircleShape)
+                        )
+                        Spacer(modifier = Modifier.size(10.dp))
+                        Text(
+                            text = recommendation,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        )
                     }
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        ConfidenceMeter(
+            confidence = confidence,
+            modifier = Modifier.fillMaxWidth(),
+            activeColor = scheme.onPrimaryContainer,
+            trackColor = scheme.onPrimaryContainer.copy(alpha = 0.16f)
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Agreement across sources",
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onPrimaryContainer.copy(alpha = 0.6f)
+        )
     }
 }

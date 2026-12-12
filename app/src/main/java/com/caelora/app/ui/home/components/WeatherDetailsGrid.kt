@@ -17,27 +17,28 @@ import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.caelora.app.ui.components.GlassCard
+import com.caelora.app.ui.components.SectionHeader
+import com.caelora.app.ui.components.ThinDivider
+import com.caelora.app.ui.theme.BlendcastType
 import com.caelora.app.util.DateUtils
 import com.caelora.app.util.formatPercent
 import com.caelora.app.util.formatPressure
 import com.caelora.app.util.formatVisibility
 import com.caelora.app.util.formatWind
 
-data class DetailItem(
+private data class DetailItem(
     val icon: ImageVector,
     val label: String,
-    val value: String,
-    val tint: Color = Color.White.copy(alpha = 0.8f)
+    val value: String
 )
 
 @Composable
@@ -52,111 +53,89 @@ fun WeatherDetailsGrid(
     modifier: Modifier = Modifier
 ) {
     val items = listOf(
+        DetailItem(Icons.Rounded.WaterDrop, "Humidity", humidity.formatPercent()),
+        DetailItem(Icons.Rounded.Air, "Wind", windSpeed.formatWind()),
+        DetailItem(Icons.Rounded.Compress, "Pressure", pressure.formatPressure()),
+        DetailItem(Icons.Rounded.Visibility, "Visibility", visibility.formatVisibility()),
+        DetailItem(Icons.Rounded.Thermostat, "UV index", String.format("%.1f", uvIndex)),
         DetailItem(
-            icon = Icons.Rounded.WaterDrop,
-            label = "Humidity",
-            value = humidity.formatPercent(),
-            tint = Color(0xFF64B5F6)
+            Icons.Rounded.WbSunny,
+            "Sunrise",
+            if (sunrise.isNotEmpty()) DateUtils.formatTime(sunrise) else "--:--"
         ),
         DetailItem(
-            icon = Icons.Rounded.Air,
-            label = "Wind",
-            value = windSpeed.formatWind(),
-            tint = Color(0xFF81D4FA)
-        ),
-        DetailItem(
-            icon = Icons.Rounded.Compress,
-            label = "Pressure",
-            value = pressure.formatPressure(),
-            tint = Color(0xFFCE93D8)
-        ),
-        DetailItem(
-            icon = Icons.Rounded.Visibility,
-            label = "Visibility",
-            value = visibility.formatVisibility(),
-            tint = Color(0xFFA5D6A7)
-        ),
-        DetailItem(
-            icon = Icons.Rounded.Thermostat,
-            label = "UV Index",
-            value = String.format("%.1f", uvIndex),
-            tint = Color(0xFFFFB74D)
-        ),
-        DetailItem(
-            icon = Icons.Rounded.WbSunny,
-            label = "Sunrise",
-            value = if (sunrise.isNotEmpty()) DateUtils.formatTime(sunrise) else "--:--",
-            tint = Color(0xFFFFD54F)
-        ),
-        DetailItem(
-            icon = Icons.Rounded.WbTwilight,
-            label = "Sunset",
-            value = if (sunset.isNotEmpty()) DateUtils.formatTime(sunset) else "--:--",
-            tint = Color(0xFFFF8A65)
+            Icons.Rounded.WbTwilight,
+            "Sunset",
+            if (sunset.isNotEmpty()) DateUtils.formatTime(sunset) else "--:--"
         )
     )
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = "Details",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White,
-            modifier = Modifier.padding(horizontal = 16.dp)
+        SectionHeader(
+            title = "CONDITIONS",
+            modifier = Modifier.padding(horizontal = 20.dp)
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         val rows = items.chunked(2)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            rows.forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    rowItems.forEach { item ->
-                        GlassCard(
-                            modifier = Modifier.weight(1f),
-                            cornerRadius = 20.dp,
-                            padding = 14.dp
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = item.label,
-                                    modifier = Modifier.size(22.dp),
-                                    tint = item.tint
-                                )
-                                Column {
-                                    Text(
-                                        text = item.label,
-                                        fontSize = 11.sp,
-                                        color = Color.White.copy(alpha = 0.6f)
-                                    )
-                                    Text(
-                                        text = item.value,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (rowItems.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
+        rows.forEachIndexed { rowIndex, rowItems ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                rowItems.forEachIndexed { columnIndex, item ->
+                    DetailCell(item = item, modifier = Modifier.weight(1f))
+                    if (columnIndex == 0) {
+                        VerticalDivider(
+                            modifier = Modifier.height(34.dp),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        Spacer(modifier = Modifier.size(12.dp))
                     }
                 }
+                if (rowItems.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             }
+            if (rowIndex != rows.lastIndex) {
+                ThinDivider(modifier = Modifier.padding(horizontal = 20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailCell(
+    item: DetailItem,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = item.icon,
+            contentDescription = item.label,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Column {
+            Text(
+                text = item.label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = item.value,
+                style = BlendcastType.Numeric.copy(fontSize = 15.sp),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
         }
     }
 }

@@ -10,7 +10,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.caelora.app.ui.navigation.CaeloraNavGraph
 import com.caelora.app.ui.navigation.Routes
-import com.caelora.app.ui.theme.CaeloraTheme
+import com.caelora.app.ui.theme.BlendcastTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
                 else -> null
             }
 
-            CaeloraTheme(
+            BlendcastTheme(
                 darkTheme = isDark ?: androidx.compose.foundation.isSystemInDarkTheme()
             ) {
                 val navController = rememberNavController()

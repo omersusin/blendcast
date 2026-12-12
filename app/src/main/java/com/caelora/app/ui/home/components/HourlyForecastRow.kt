@@ -10,20 +10,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.caelora.app.data.model.HourlyWeather
-import com.caelora.app.ui.components.GlassCard
+import com.caelora.app.ui.components.SectionHeader
 import com.caelora.app.ui.components.getWeatherIcon
+import com.caelora.app.ui.components.weatherAccent
+import com.caelora.app.ui.theme.BlendcastType
 import com.caelora.app.util.DateUtils
 import com.caelora.app.util.formatTemp
 
@@ -35,73 +36,74 @@ fun HourlyForecastRow(
     if (hourlyData.isEmpty()) return
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = "Hourly",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White,
-            modifier = Modifier.padding(horizontal = 16.dp)
+        SectionHeader(
+            title = "NEXT 24 HOURS",
+            modifier = Modifier.padding(horizontal = 20.dp),
+            trailing = "Scroll"
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            items(hourlyData) { hour ->
-                HourlyItem(hour = hour)
+            itemsIndexed(hourlyData) { index, hour ->
+                HourCell(hour = hour)
+                if (index != hourlyData.lastIndex) {
+                    VerticalDivider(
+                        modifier = Modifier
+                            .height(76.dp)
+                            .padding(horizontal = 10.dp),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HourlyItem(hour: HourlyWeather) {
+private fun HourCell(hour: HourlyWeather) {
     val icon = getWeatherIcon(hour.condition)
+    val accent = weatherAccent(hour.condition)
+    val rain = hour.precipitationProbability ?: 0
 
-    GlassCard(
-        cornerRadius = 20.dp,
-        padding = 10.dp
+    Column(
+        modifier = Modifier
+            .width(52.dp)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .width(56.dp)
-                .height(110.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = DateUtils.formatTime(hour.time),
-                fontSize = 11.sp,
-                color = Color.White.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center
-            )
+        Text(
+            text = DateUtils.formatTime(hour.time),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
 
-            Icon(
-                imageVector = icon.icon,
-                contentDescription = icon.description,
-                modifier = Modifier.size(26.dp),
-                tint = icon.tint
-            )
+        Icon(
+            imageVector = icon.icon,
+            contentDescription = icon.description,
+            modifier = Modifier.size(20.dp),
+            tint = accent
+        )
 
-            Text(
-                text = hour.temperature.formatTemp(),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-                textAlign = TextAlign.Center
-            )
+        Text(
+            text = hour.temperature.formatTemp(),
+            style = BlendcastType.Numeric,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
 
-            Text(
-                text = hour.precipitationProbability?.let {
-                    if (it > 0) "${it}%" else ""
-                } ?: "",
-                fontSize = 10.sp,
-                color = Color(0xFF64B5F6),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.height(14.dp)
-            )
-        }
+        Text(
+            text = if (rain > 0) "$rain%" else "",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.height(16.dp)
+        )
     }
 }

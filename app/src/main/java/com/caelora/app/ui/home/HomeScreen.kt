@@ -1,5 +1,6 @@
 package com.caelora.app.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -21,22 +25,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.caelora.app.data.model.WeatherCondition
 import com.caelora.app.ui.components.CaeloraTopBar
-import com.caelora.app.ui.components.ShimmerLoading
-import com.caelora.app.ui.components.WeatherBackground
+import com.caelora.app.ui.components.SectionLabel
+import com.caelora.app.ui.components.ThinDivider
+import com.caelora.app.ui.components.weatherAccent
 import com.caelora.app.ui.home.components.AiInsightCard
 import com.caelora.app.ui.home.components.CurrentWeatherCard
 import com.caelora.app.ui.home.components.DailyForecastList
 import com.caelora.app.ui.home.components.HourlyForecastRow
 import com.caelora.app.ui.home.components.WeatherDetailsGrid
 import com.caelora.app.util.DateUtils
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudOff
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
     onNavigateToDetail: () -> Unit,
@@ -55,7 +63,27 @@ fun HomeScreen(
         }
     } else condition
 
-    WeatherBackground(condition = adjustedCondition) {
+    val accent = weatherAccent(adjustedCondition)
+    val scheme = MaterialTheme.colorScheme
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(scheme.surface)
+    ) {
+        // A tint of the sky at the top of the page, gone before the first data row. The page
+        // stays paper; the weather never becomes a wallpaper.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(420.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(accent.copy(alpha = 0.10f), Color.Transparent)
+                    )
+                )
+        )
+
         PullToRefreshBox(
             isRefreshing = state.isLoading,
             onRefresh = { viewModel.loadWeather() },
@@ -73,43 +101,15 @@ fun HomeScreen(
                 )
 
                 when {
-                    state.isLoading && report == null -> {
-                        ShimmerLoading()
-                    }
+                    state.isLoading && report == null -> LoadingBlock()
 
-                    state.error != null && report == null -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(
-                                    text = "😔",
-                                    style = MaterialTheme.typography.displayMedium
-                                )
-                                Text(
-                                    text = state.error ?: "Unknown error",
-                                    color = Color.White.copy(alpha = 0.8f),
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = "Pull down to retry",
-                                    color = Color.White.copy(alpha = 0.5f),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-                    }
+                    state.error != null && report == null -> ErrorBlock(message = state.error)
 
                     report != null -> {
                         Column(
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp)
                         ) {
                             CurrentWeatherCard(
                                 temperature = report.currentTemp,
@@ -118,26 +118,28 @@ fun HomeScreen(
                                 tempMax = report.tempMax,
                                 condition = adjustedCondition,
                                 modifier = Modifier
-                                    .padding(horizontal = 12.dp)
+                                    .padding(horizontal = 20.dp)
                                     .clickable { onNavigateToDetail() }
                             )
 
-                            if (report.aiSummary.isNotEmpty()) {
-                                AiInsightCard(
-                                    summary = report.aiSummary,
-                                    recommendations = report.aiRecommendations,
-                                    confidence = report.confidenceScore,
-                                    modifier = Modifier.padding(horizontal = 12.dp)
-                                )
-                            }
+                            Spacer(modifier = Modifier.height(24.dp))
 
-                            HourlyForecastRow(
-                                hourlyData = report.hourlyForecast
+                            AiInsightCard(
+                                summary = report.aiSummary,
+                                recommendations = report.aiRecommendations,
+                                confidence = report.confidenceScore,
+                                modifier = Modifier.padding(horizontal = 20.dp)
                             )
 
-                            DailyForecastList(
-                                dailyData = report.dailyForecast
-                            )
+                            Spacer(modifier = Modifier.height(28.dp))
+
+                            HourlyForecastRow(hourlyData = report.hourlyForecast)
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            DailyForecastList(dailyData = report.dailyForecast)
+
+                            Spacer(modifier = Modifier.height(24.dp))
 
                             WeatherDetailsGrid(
                                 humidity = report.humidity,
@@ -149,23 +151,85 @@ fun HomeScreen(
                                 sunset = report.sunset
                             )
 
-                            if (state.lastFetched > 0) {
-                                Text(
-                                    text = "Updated ${DateUtils.getRelativeTime(state.lastFetched)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.5f),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
+                            Spacer(modifier = Modifier.height(20.dp))
 
-                            Spacer(modifier = Modifier.height(32.dp))
+                            Footer(
+                                sourceCount = report.providerData.size,
+                                lastFetched = state.lastFetched
+                            )
+
+                            Spacer(modifier = Modifier.height(28.dp))
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Footer(sourceCount: Int, lastFetched: Long) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        ThinDivider(modifier = Modifier.fillMaxWidth(0.16f))
+        Spacer(modifier = Modifier.height(14.dp))
+        SectionLabel(text = "$sourceCount SOURCES BLENDED")
+        if (lastFetched > 0) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Updated ${DateUtils.getRelativeTime(lastFetched)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoadingBlock() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 96.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        LoadingIndicator(color = MaterialTheme.colorScheme.primary)
+        Text(
+            text = "Blending sources",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ErrorBlock(message: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 72.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.CloudOff,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = "Pull down to try again",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }
