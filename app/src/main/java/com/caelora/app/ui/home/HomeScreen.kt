@@ -53,6 +53,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val report = state.report
+    val error = state.error
     val condition = report?.condition ?: WeatherCondition.CLEAR_DAY
 
     val adjustedCondition = if (report != null && DateUtils.isNightTime(report.sunrise, report.sunset)) {
@@ -103,7 +104,7 @@ fun HomeScreen(
                 when {
                     state.isLoading && report == null -> LoadingBlock()
 
-                    state.error != null && report == null -> ErrorBlock(message = state.error)
+                    state.error != null && report == null -> ErrorBlock(message = error.orEmpty())
 
                     report != null -> {
                         Column(
