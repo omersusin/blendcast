@@ -1,10 +1,10 @@
 [versions]
-agp = "8.13.2"
+agp = "9.1.1"
 kotlin = "2.2.20"
 ksp = "2.2.20-2.0.4"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 m3Version = "1.5.0"
-hilt = "2.57.2"
+hilt = "2.61"
 room = "2.7.2"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
